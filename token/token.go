@@ -46,6 +46,8 @@ const (
 	IF       = "IF"
 	ELSE     = "ELSE"
 	RETURN   = "RETURN"
+	WHILE    = "WHILE"
+	FOR      = "FOR"
 )
 
 type Token struct {
@@ -61,6 +63,8 @@ var keywords = map[string]TokenType{
 	"if":     IF,
 	"else":   ELSE,
 	"return": RETURN,
+	"while":  WHILE,
+	"for":    FOR,
 }
 
 func LookupIdent(ident string) TokenType {

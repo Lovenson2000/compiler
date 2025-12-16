@@ -57,6 +57,19 @@ func Eval(node ast.Node, env *object.Environment) object.Object {
 		return evalPrefixExpression(node.Operator, right)
 
 	case *ast.InfixExpression:
+		if node.Operator == "=" {
+			ident, ok := node.Left.(*ast.Identifier)
+			if !ok {
+				return newError("assignment requires identifier on left, got %T", node.Left)
+			}
+			val := Eval(node.Right, env)
+			if isError(val) {
+				return val
+			}
+			env.Set(ident.Value, val)
+			return val
+		}
+
 		left := Eval(node.Left, env)
 		if isError(left) {
 			return left
@@ -71,6 +84,12 @@ func Eval(node ast.Node, env *object.Environment) object.Object {
 
 	case *ast.IfExpression:
 		return evalIfExpression(node, env)
+
+	case *ast.WhileExpression:
+		return evalWhileExpression(node, env)
+
+	case *ast.ForExpression:
+		return evalForExpression(node, env)
 
 	case *ast.Identifier:
 		return evalIdentifier(node, env)
@@ -295,6 +314,68 @@ func evalIdentifier(
 	}
 
 	return newError("identifier not found: " + node.Value)
+}
+
+func evalWhileExpression(we *ast.WhileExpression, env *object.Environment) object.Object {
+	var result object.Object = NULL
+
+	for {
+		condition := Eval(we.Condition, env)
+		if isError(condition) {
+			return condition
+		}
+
+		if !isTruthy(condition) {
+			return result
+		}
+
+		result = Eval(we.Body, env)
+		if rv, ok := result.(*object.ReturnValue); ok {
+			return rv
+		}
+		if err, ok := result.(*object.Error); ok {
+			return err
+		}
+	}
+}
+
+func evalForExpression(fe *ast.ForExpression, env *object.Environment) object.Object {
+	var result object.Object = NULL
+
+	if fe.Init != nil {
+		init := Eval(fe.Init, env)
+		if isError(init) {
+			return init
+		}
+	}
+
+	for {
+		var condition object.Object = TRUE
+		if fe.Condition != nil {
+			condition = Eval(fe.Condition, env)
+			if isError(condition) {
+				return condition
+			}
+			if !isTruthy(condition) {
+				return result
+			}
+		}
+
+		result = Eval(fe.Body, env)
+		if rv, ok := result.(*object.ReturnValue); ok {
+			return rv
+		}
+		if err, ok := result.(*object.Error); ok {
+			return err
+		}
+
+		if fe.Post != nil {
+			post := Eval(fe.Post, env)
+			if isError(post) {
+				return post
+			}
+		}
+	}
 }
 
 func isTruthy(obj object.Object) bool {

@@ -25,7 +25,7 @@ func Start(in io.Reader, out io.Writer) {
 	}
 
 	for {
-		fmt.Fprintf(out, PROMPT)
+		print(out, PROMPT)
 		scanned := scanner.Scan()
 		if !scanned {
 			return
@@ -38,6 +38,10 @@ func Start(in io.Reader, out io.Writer) {
 		program := p.ParseProgram()
 		if len(p.Errors()) != 0 {
 			printParserErrors(out, p.Errors())
+			continue
+		}
+
+		if len(program.Statements) == 0 {
 			continue
 		}
 
@@ -59,8 +63,10 @@ func Start(in io.Reader, out io.Writer) {
 		}
 
 		lastPopped := machine.LastPoppedStackElem()
-		io.WriteString(out, lastPopped.Inspect())
-		io.WriteString(out, "\n")
+		if lastPopped != nil {
+			io.WriteString(out, lastPopped.Inspect())
+			io.WriteString(out, "\n")
+		}
 	}
 }
 

@@ -407,6 +407,88 @@ func TestBooleanExpression(t *testing.T) {
 	}
 }
 
+func TestWhileExpression(t *testing.T) {
+	input := "while (x < 5) { x; }"
+
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T",
+			program.Statements[0])
+	}
+
+	whileExp, ok := stmt.Expression.(*ast.WhileExpression)
+	if !ok {
+		t.Fatalf("exp not *ast.WhileExpression. got=%T", stmt.Expression)
+	}
+
+	if !testInfixExpression(t, whileExp.Condition, "x", "<", 5) {
+		return
+	}
+
+	if len(whileExp.Body.Statements) != 1 {
+		t.Fatalf("body length wrong, want 1, got=%d", len(whileExp.Body.Statements))
+	}
+
+	bodyStmt, ok := whileExp.Body.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("body stmt not ast.ExpressionStatement. got=%T", whileExp.Body.Statements[0])
+	}
+
+	if !testIdentifier(t, bodyStmt.Expression, "x") {
+		return
+	}
+}
+
+func TestForExpression(t *testing.T) {
+	input := "for (let i = 0; i < 2; let i = i + 1) { i; }"
+
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T",
+			program.Statements[0])
+	}
+
+	forExp, ok := stmt.Expression.(*ast.ForExpression)
+	if !ok {
+		t.Fatalf("exp not *ast.ForExpression. got=%T", stmt.Expression)
+	}
+
+	initStmt, ok := forExp.Init.(*ast.LetStatement)
+	if !ok {
+		t.Fatalf("init not *ast.LetStatement. got=%T", forExp.Init)
+	}
+
+	if !testLiteralExpression(t, initStmt.Value, 0) {
+		return
+	}
+
+	if !testInfixExpression(t, forExp.Condition, "i", "<", 2) {
+		return
+	}
+
+	postStmt, ok := forExp.Post.(*ast.LetStatement)
+	if !ok {
+		t.Fatalf("post not *ast.LetStatement. got=%T", forExp.Post)
+	}
+	if !testInfixExpression(t, postStmt.Value, "i", "+", 1) {
+		return
+	}
+
+	if len(forExp.Body.Statements) != 1 {
+		t.Fatalf("body length wrong, want 1, got=%d", len(forExp.Body.Statements))
+	}
+}
+
 func TestIfExpression(t *testing.T) {
 	input := `if (x < y) { x }`
 

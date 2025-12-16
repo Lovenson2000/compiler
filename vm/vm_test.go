@@ -87,6 +87,37 @@ func TestConditionals(t *testing.T) {
 	runVmTests(t, tests)
 }
 
+func TestWhileLoops(t *testing.T) {
+	tests := []vmTestCase{
+		{
+			`
+			let i = 0;
+			let sum = 0;
+			while (i < 5) { let sum = sum + i; let i = i + 1; }
+			sum;
+			`,
+			10,
+		},
+	}
+
+	runVmTests(t, tests)
+}
+
+func TestForLoops(t *testing.T) {
+	tests := []vmTestCase{
+		{
+			`
+			let sum = 0;
+			for (let i = 0; i < 5; let i = i + 1) { let sum = sum + i; }
+			sum;
+			`,
+			10,
+		},
+	}
+
+	runVmTests(t, tests)
+}
+
 func TestGlobalLetStatements(t *testing.T) {
 	tests := []vmTestCase{
 		{"let one = 1; one", 1},

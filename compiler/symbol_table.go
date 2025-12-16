@@ -38,6 +38,25 @@ func NewSymbolTable() *SymbolTable {
 }
 
 func (s *SymbolTable) Define(name string) Symbol {
+	if existing, ok := s.store[name]; ok {
+		if existing.Scope == FunctionScope {
+			newSym := Symbol{Name: name, Index: existing.Index}
+			if s.Outer == nil {
+				newSym.Scope = GlobalScope
+			} else {
+				newSym.Scope = LocalScope
+			}
+			s.store[name] = newSym
+
+			if s.numDefinitions <= newSym.Index {
+				s.numDefinitions = newSym.Index + 1
+			}
+
+			return newSym
+		}
+		return existing
+	}
+
 	symbol := Symbol{Name: name, Index: s.numDefinitions}
 	if s.Outer == nil {
 		symbol.Scope = GlobalScope
