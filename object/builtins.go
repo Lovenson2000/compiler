@@ -127,6 +127,23 @@ var Builtins = []struct {
 		},
 		},
 	},
+
+	{
+		"toString",
+		&Builtin{Fn: func(args ...Object) Object {
+			if len(args) != 1 {
+				return newError("wrong number of arguments. got=%d, want=1", len(args))
+			}
+			switch v := args[0].(type) {
+			case *Integer:
+				return &String{Value: fmt.Sprintf("%d", v.Value)}
+			case *String:
+				return v
+			default:
+				return newError("argument to `toString` not supported, got %s", args[0].Type())
+			}
+		}},
+	},
 }
 
 func newError(format string, a ...interface{}) *Error {

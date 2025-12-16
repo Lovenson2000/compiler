@@ -169,6 +169,16 @@ func TestBooleanExpressions(t *testing.T) {
 			},
 		},
 		{
+			input:             "1 >= 2",
+			expectedConstants: []interface{}{1, 2},
+			expectedInstructions: []code.Instructions{
+				code.Make(code.OpConstant, 0),
+				code.Make(code.OpConstant, 1),
+				code.Make(code.OpGreaterEqual),
+				code.Make(code.OpPop),
+			},
+		},
+		{
 			input:             "1 < 2",
 			expectedConstants: []interface{}{2, 1},
 			expectedInstructions: []code.Instructions{
