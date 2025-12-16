@@ -1,4 +1,7 @@
-# Monkey Language (extended)
+This repo contains the implementation of a simple compiler in Go
+This repo is based on the code of Writing A Compiler In Go by Thorsten Ball
+
+I have added some new features the toString builtin function, loops, comment, greater or equal equality, etc.
 
 Small Monkey interpreter/VM in Go with extras: `while`/`for` loops, reassignment (`=`), `//` comments, arrays, hashes, functions/closures, and builtins (`len`, `first`, `last`, `rest`, `push`, `puts`, `toString`).
 
